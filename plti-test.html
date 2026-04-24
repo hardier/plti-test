@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLTI - 英超人格类型指标测试</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #3D195B;
+    --secondary: #00FF87;
+    --accent: #E90052;
+    --bg: #0a0a1a;
+    --card: #151530;
+    --text: #f0f0f0;
+    --text-dim: #8888aa;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  .bg-animation {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .bg-animation .circle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.08;
+    animation: float 20s ease-in-out infinite;
+  }
+  .bg-animation .circle:nth-child(1) {
+    width: 600px; height: 600px;
+    background: var(--primary);
+    top: -200px; left: -100px;
+    animation-delay: 0s;
+  }
+  .bg-animation .circle:nth-child(2) {
+    width: 400px; height: 400px;
+    background: var(--secondary);
+    bottom: -100px; right: -50px;
+    animation-delay: -7s;
+  }
+  .bg-animation .circle:nth-child(3) {
+    width: 300px; height: 300px;
+    background: var(--accent);
+    top: 50%; left: 50%;
+    animation-delay: -14s;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -50px) scale(1.1); }
+    66% { transform: translate(-20px, 20px) scale(0.9); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  /* ===== START SCREEN ===== */
+  #start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    animation: fadeIn 1s ease;
+  }
+  .logo-badge {
+    width: 120px; height: 120px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 900;
+    margin-bottom: 30px;
+    box-shadow: 0 0 60px rgba(233,0,82,0.3);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(233,0,82,0.3); }
+    50% { transform: scale(1.05); box-shadow: 0 0 80px rgba(233,0,82,0.5); }
+  }
+  #start-screen h1 {
+    font-size: 2.8em;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--secondary), #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+    letter-spacing: 4px;
+  }
+  #start-screen .subtitle {
+    font-size: 1.1em;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    font-weight: 300;
+  }
+  #start-screen .desc {
+    font-size: 0.95em;
+    color: var(--text-dim);
+    max-width: 500px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent), #ff3377);
+    color: #fff;
+    border: none;
+    padding: 18px 60px;
+    font-size: 1.2em;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 2px;
+    font-family: inherit;
+  }
+  .btn-start:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 40px rgba(233,0,82,0.4);
+  }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen { display: none; padding-top: 30px; }
+
+  .progress-bar-wrapper {
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    height: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--secondary), var(--accent));
+    border-radius: 20px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-text {
+    text-align: right;
+    font-size: 0.85em;
+    color: var(--text-dim);
+    margin-bottom: 30px;
+  }
+
+  .question-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 40px 30px 30px;
+    border: 1px solid rgba(255,255,255,0.06);
+    animation: slideUp 0.5s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .question-number {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: #fff;
+    font-size: 0.75em;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+  }
+  .question-text {
+    font-size: 1.25em;
+    font-weight: 500;
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text);
+    padding: 16px 20px;
+    border-radius: 14px;
+    font-size: 1em;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+    line-height: 1.5;
+  }
+  .option-btn:hover {
+    background: rgba(0,255,135,0.08);
+    border-color: var(--secondary);
+    transform: translateX(6px);
+  }
+  .option-btn.selected {
+    background: rgba(0,255,135,0.15);
+    border-color: var(--secondary);
+    box-shadow: 0 0 20px rgba(0,255,135,0.1);
+  }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen {
+    display: none;
+    padding-top: 30px;
+    padding-bottom: 60px;
+    animation: fadeIn 1s ease;
+  }
+  .result-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .result-header .label {
+    font-size: 0.9em;
+    color: var(--text-dim);
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+  .result-header h2 {
+    font-size: 2.4em;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+  .result-header .en-name {
+    font-size: 1em;
+    color: var(--text-dim);
+    font-weight: 300;
+  }
+
+  .team-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 35px 30px;
+    border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .team-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--team-color1, var(--secondary)), var(--team-color2, var(--accent)));
+  }
+  .team-crest {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 50px;
+    background: rgba(255,255,255,0.06);
+  }
+  .match-percent {
+    text-align: center;
+    font-size: 3em;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--secondary), #fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .match-label {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85em;
+    margin-bottom: 24px;
+  }
+
+  .trait-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .trait-tag {
+    background: rgba(255,255,255,0.06);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    color: var(--secondary);
+    border: 1px solid rgba(0,255,135,0.2);
+  }
+
+  .team-desc {
+    font-size: 0.95em;
+    line-height: 1.8;
+    color: #ccc;
+  }
+
+  .dimension-section {
+    margin-top: 24px;
+  }
+  .dimension-section h3 {
+    font-size: 1em;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--secondary);
+  }
+  .dimension-bar-group {
+    margin-bottom: 14px;
+  }
+  .dimension-bar-group .dim-label {
+    font-size: 0.85em;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+  }
+  .dim-bar-bg {
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .dim-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1.5s ease;
+  }
+
+  .other-matches {
+    margin-top: 20px;
+  }
+  .other-matches h3 {
+    font-size: 1em;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--text-dim);
+  }
+  .other-team {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .other-team .ot-icon { font-size: 1.5em; }
+  .other-team .ot-name { flex: 1; font-size: 0.95em; }
+  .other-team .ot-pct {
+    font-weight: 700;
+    color: var(--secondary);
+    font-size: 0.9em;
+  }
+
+  .btn-restart {
+    display: block;
+    margin: 30px auto 0;
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    padding: 14px 50px;
+    font-size: 1em;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+  .btn-restart:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-share {
+    display: block;
+    margin: 14px auto 0;
+    background: linear-gradient(135deg, var(--primary), #5533aa);
+    border: none;
+    color: #fff;
+    padding: 14px 50px;
+    font-size: 1em;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+  .btn-share:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(61,25,91,0.5);
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container { padding: 14px; }
+    #start-screen h1 { font-size: 2em; }
+    .question-card { padding: 28px 18px 22px; }
+    .question-text { font-size: 1.1em; }
+    .result-header h2 { font-size: 1.8em; }
+    .match-percent { font-size: 2.4em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-animation">
+  <div class="circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
+</div>
+
+<div class="container">
+  <!-- START -->
+  <div id="start-screen">
+    <div class="logo-badge">PL</div>
+    <h1>P L T I</h1>
+    <p class="subtitle">Premier League Type Indicator</p>
+    <p class="subtitle" style="font-size:0.95em;margin-bottom:4px;">英超人格类型指标</p>
+    <p class="desc">回答 20 道精心设计的问题，从个性、价值观、生活态度等多个维度分析你的性格特征，找到最契合你灵魂的英超球队。准备好了吗？</p>
+    <button class="btn-start" onclick="startQuiz()">开 始 测 试</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen">
+    <div class="progress-bar-wrapper">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <p class="progress-text" id="progress-text">1 / 20</p>
+    <div class="question-card" id="question-card"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen"></div>
+</div>
+
+<script>
+// ======== TEAM DATA ========
+const teams = {
+  arsenal: {
+    name: '阿森纳', en: 'Arsenal', icon: '🔴',
+    colors: ['#EF0107','#023474'],
+    traits: ['优雅', '创新', '追求完美', '年轻有为'],
+    desc: '你和阿森纳一样，追求美学与效率的完美统一。你骨子里有一股不服输的劲，崇尚用聪明而优雅的方式解决问题。你注重长期规划，相信年轻人的力量，乐于在团队中培养新秀。温格时代的DNA深深刻在你的灵魂中——足球应该是艺术。'
+  },
+  astonvilla: {
+    name: '阿斯顿维拉', en: 'Aston Villa', icon: '🦁',
+    colors: ['#670E36','#95BFE5'],
+    traits: ['贵族气质', '历史底蕴', '东山再起', '低调奢华'],
+    desc: '你就像这支伯明翰的百年豪门，有着不显山不露水的贵族气质。你经历过低谷但从不丧失信心，深知复兴需要耐心。你重视传统但不拒绝改变，骨子里有一种"我本就属于顶层"的从容优雅。'
+  },
+  bournemouth: {
+    name: '伯恩茅斯', en: 'AFC Bournemouth', icon: '🍒',
+    colors: ['#DA291C','#000000'],
+    traits: ['小而美', '逆袭人生', '享受当下', '海边性格'],
+    desc: '你和伯恩茅斯一样，是从小城走出的传奇。你不需要华丽的包装，享受生活本身就是最大的胜利。你性格温暖开朗，像海边的风一样自由，总能在不被看好的时候给出惊喜。小身材大能量就是你的写照。'
+  },
+  brentford: {
+    name: '布伦特福德', en: 'Brentford', icon: '🐝',
+    colors: ['#FFB300','#D20000'],
+    traits: ['数据驱动', '精明务实', '出奇制胜', '理性冷静'],
+    desc: '你是朋友圈里最"聪明"的人——不是那种死读书，而是真正懂得用数据和策略制胜的人。你相信系统和科学，不迷信权威，善于在别人忽略的地方找到价值。布伦特福德的"钱球"哲学就是你的人生信条。'
+  },
+  brighton: {
+    name: '布莱顿', en: 'Brighton & Hove Albion', icon: '🕊️',
+    colors: ['#0057B8','#FFFFFF'],
+    traits: ['进步主义', '战术创新', '包容开放', '文艺范'],
+    desc: '你是一个走在时代前沿的人，就像布莱顿这座充满艺术气息和多元文化的海边城市。你欣赏创新的思维方式，不拘泥于传统。你相信好的体系比个别天才更重要，也乐于接纳不同背景的人。'
+  },
+  burnley: {
+    name: '伯恩利', en: 'Burnley', icon: '🔥',
+    colors: ['#6C1D45','#99D6EA'],
+    traits: ['硬朗不屈', '蓝领精神', '务实主义', '绝不放弃'],
+    desc: '你是一个真正的硬汉/铁娘子。就像伯恩利这座兰开夏的工业小城，你不追求花哨的东西，相信一分耕耘一分收获。你的字典里没有"放弃"，在逆境中愈战愈勇。质朴、坚韧、可靠——这就是你。'
+  },
+  chelsea: {
+    name: '切尔西', en: 'Chelsea', icon: '🦁',
+    colors: ['#034694','#DBA111'],
+    traits: ['国际化', '追求胜利', '奢华品味', '不惜代价'],
+    desc: '你有强烈的赢家心态，相信投资和资源是成功的关键。你国际化、时尚、总是追逐最好的。就像切尔西扎根伦敦富人区一样，你对品质有着近乎偏执的追求。你可能经常换策略，但目标永远只有一个——赢。'
+  },
+  crystalpalace: {
+    name: '水晶宫', en: 'Crystal Palace', icon: '🦅',
+    colors: ['#1B458F','#C4122E'],
+    traits: ['个性鲜明', '硬核热情', '忠于自我', '南伦敦精神'],
+    desc: '你是人群中最有个性的那个人。像"红蓝军团"一样色彩鲜明，你从不掩饰自己的态度。你有一群铁杆好友，氛围感拉满。你可能不是最有钱的，但你一定是最有故事、最有态度的那个。塞尔赫斯特公园的鼓声就是你的心跳。'
+  },
+  everton: {
+    name: '埃弗顿', en: 'Everton', icon: '🔵',
+    colors: ['#003399','#FFFFFF'],
+    traits: ['忠诚坚守', '历史情怀', '苦尽甘来', '人民球队'],
+    desc: '你是一个重情义的人，即使生活不总是一帆风顺。就像埃弗顿——这支从未降级（历史最久）的"人民俱乐部"，你对自己认定的事情有着惊人的坚持。你不追求虚名，更看重归属感和社区精神。'
+  },
+  fulham: {
+    name: '富勒姆', en: 'Fulham', icon: '⚪',
+    colors: ['#000000','#CC0000'],
+    traits: ['温文尔雅', '中产优雅', '泰晤士河畔', '绅士风度'],
+    desc: '你有一种与生俱来的优雅和从容。像坐落在泰晤士河畔的"小屋球场"一样，你不追求喧嚣，更享受品质生活。你待人温和但不失立场，是朋友圈里那个最有教养、最让人舒服的存在。'
+  },
+  leeds: {
+    name: '利兹联', en: 'Leeds United', icon: '⚪',
+    colors: ['#FFCD00','#1D428A'],
+    traits: ['疯狂热情', '永不服输', '争议不断', '全力以赴'],
+    desc: '你是一个极其有激情的人——爱恨分明，做事全力以赴到近乎疯狂。就像利兹联和他们的球迷一样，你可能会引来争议，但没人能否认你的投入和真诚。"Marching On Together"不只是口号，更是你的生活态度。'
+  },
+  liverpool: {
+    name: '利物浦', en: 'Liverpool', icon: '🔴',
+    colors: ['#C8102E','#00B2A9'],
+    traits: ['永不独行', '逆境重生', '团结一心', '工人阶级英雄'],
+    desc: '你骨子里有一种"永不放弃"的精神。就像安菲尔德唱响的YNWA一样，你相信团结的力量可以创造奇迹。你重感情、讲义气，面对困难时反而更能激发潜力。伊斯坦布尔之夜的奇迹精神，就住在你心里。'
+  },
+  mancity: {
+    name: '曼城', en: 'Manchester City', icon: '🩵',
+    colors: ['#6CABDD','#1C2C5B'],
+    traits: ['精密完美', '团队至上', '资源充沛', '统治级别'],
+    desc: '你是一个追求极致的完美主义者。就像瓜迪奥拉的曼城一样，你注重每一个细节，相信系统和团队的力量胜过个人英雄主义。你手握资源并善于运用，做任何事都追求"统治级"的表现。高标准是你的日常。'
+  },
+  manutd: {
+    name: '曼联', en: 'Manchester United', icon: '🔴',
+    colors: ['#DA291C','#FBE122'],
+    traits: ['传奇气质', '全球影响', '绝不认输', '戏剧人生'],
+    desc: '你天生就有一种主角光环。就像老特拉福德的"梦剧场"，你的人生充满了戏剧性和传奇色彩。你可能正在经历转型期，但骨子里的那种"弗格森时间"精神——最后时刻绝杀——永远是你的标签。'
+  },
+  newcastle: {
+    name: '纽卡斯尔联', en: 'Newcastle United', icon: '⬛',
+    colors: ['#241F20','#FFFFFF'],
+    traits: ['北方骄傲', '热情似火', '新贵崛起', '忠诚守望'],
+    desc: '你是一个有着强烈地域自豪感的人。就像纽卡球迷——英超最热情的群体之一，你对自己热爱的事物有着宗教般的虔诚。你正在经历人生的上升期，新的资源让你的野心终于有了施展的舞台。'
+  },
+  forest: {
+    name: '诺丁汉森林', en: 'Nottingham Forest', icon: '🌳',
+    colors: ['#DD0000','#FFFFFF'],
+    traits: ['传奇历史', '低调务实', '坚韧不拔', '厚积薄发'],
+    desc: '你是一个有着深厚底蕴但不爱张扬的人。就像曾两夺欧冠的森林——英超最古老的俱乐部，你知道辉煌需要时间沉淀。你不急于证明自己，因为你知道，真正的实力经得起时间检验。'
+  },
+  sunderland: {
+    name: '桑德兰', en: 'Sunderland', icon: '🔴',
+    colors: ['#EB172B','#000000'],
+    traits: ['工人阶级', '坚韧不拔', '纪录片主角', '绝处逢生'],
+    desc: '你就是现实版的"逆袭者"。就像《桑德兰直到我死》纪录片展现的那样，你的人生可能跌宕起伏，但你从不缺少故事和真诚的支持者。你相信坚持终会有回报，每一次跌倒都是下一次起飞的铺垫。'
+  },
+  tottenham: {
+    name: '热刺', en: 'Tottenham Hotspur', icon: '🐓',
+    colors: ['#132257','#FFFFFF'],
+    traits: ['敢作敢为', '娱乐至上', '总差一步', '永远期待'],
+    desc: '你是一个浪漫主义者——"Audere est Facere"（敢作敢为）就是你的座右铭。你追求过程的精彩胜过结果，宁可踢出华丽的90分钟也不愿龟缩赢球。你总觉得"下一次就是我的时代"，而这种不灭的信念本身就很迷人。'
+  },
+  westham: {
+    name: '西汉姆联', en: 'West Ham United', icon: '⚒️',
+    colors: ['#7A263A','#1BB1E7'],
+    traits: ['铁锤精神', '东伦敦硬汉', '重情重义', '实干家'],
+    desc: '你是一个实打实的实干派。像东伦敦铁匠铺出身的"铁锤帮"一样，你不玩虚的，拳拳到肉。你重视兄弟情义，在你的世界里，忠诚和行动比空话重要一万倍。Bobby Moore的精神在你身上延续。'
+  },
+  wolves: {
+    name: '狼队', en: 'Wolverhampton Wanderers', icon: '🐺',
+    colors: ['#FDB913','#231F20'],
+    traits: ['低调神秘', '全球视野', '坚韧沉稳', '暗夜猎手'],
+    desc: '你就像黑夜中的狼——低调、聪明、充满耐心。你有一种天然的国际化视野（就像狼队与门德斯的葡萄牙连接），善于在暗处布局。你不需要掌声也能坚持前行，因为你知道，真正的猎手从不喧嚣。'
+  }
+};
+
+// ======== QUESTIONS ========
+const questions = [
+  {
+    q: '周末早晨醒来，你最想做的第一件事是？',
+    opts: [
+      { text: '查看最新的行业资讯和数据报告', scores: { brentford:3, brighton:2, mancity:2 } },
+      { text: '约朋友去一个新开的餐厅或咖啡馆', scores: { chelsea:3, fulham:2, astonvilla:1 } },
+      { text: '去公园跑步或做户外运动', scores: { burnley:3, westham:2, leeds:2 } },
+      { text: '赖在床上刷手机，享受慵懒时光', scores: { bournemouth:3, tottenham:2, crystalpalace:1 } }
+    ]
+  },
+  {
+    q: '团队项目中，你通常扮演什么角色？',
+    opts: [
+      { text: '统筹全局的领导者，确保每个细节都完美', scores: { mancity:3, arsenal:2, liverpool:1 } },
+      { text: '默默做事的实干派，用结果说话', scores: { westham:3, burnley:2, forest:2 } },
+      { text: '提出创意方案的点子王', scores: { brighton:3, tottenham:2, brentford:1 } },
+      { text: '鼓舞士气的精神领袖，凝聚团队', scores: { liverpool:3, newcastle:2, sunderland:2 } }
+    ]
+  },
+  {
+    q: '如果你中了一笔巨款，你会怎么做？',
+    opts: [
+      { text: '制定详细的投资计划，让钱生钱', scores: { mancity:3, brentford:2, arsenal:1 } },
+      { text: '请所有好朋友大吃一顿，分享快乐', scores: { liverpool:3, newcastle:2, westham:2 } },
+      { text: '去一个没人认识你的地方旅行', scores: { wolves:3, bournemouth:2, fulham:1 } },
+      { text: '买一些一直想要但舍不得的东西', scores: { chelsea:3, manutd:2, astonvilla:1 } }
+    ]
+  },
+  {
+    q: '面对一场几乎不可能赢的比赛/挑战，你的态度是？',
+    opts: [
+      { text: '管他呢，干就完了！', scores: { leeds:3, burnley:2, sunderland:2 } },
+      { text: '研究对手弱点，找到取胜策略', scores: { brentford:3, brighton:2, arsenal:1 } },
+      { text: '相信团队的力量，一起扛过去', scores: { liverpool:3, everton:2, newcastle:1 } },
+      { text: '享受挑战过程本身，输赢没那么重要', scores: { tottenham:3, bournemouth:2, crystalpalace:1 } }
+    ]
+  },
+  {
+    q: '你的穿衣风格最接近哪种？',
+    opts: [
+      { text: '简约大方，注重品质但不张扬', scores: { fulham:3, astonvilla:2, forest:1 } },
+      { text: '时尚前卫，总能赶上最新潮流', scores: { chelsea:3, arsenal:2, brighton:1 } },
+      { text: '舒适随性，不太在意别人怎么看', scores: { burnley:3, westham:2, bournemouth:1 } },
+      { text: '个性鲜明，有自己独特的风格标签', scores: { crystalpalace:3, leeds:2, tottenham:1 } }
+    ]
+  },
+  {
+    q: '你如何处理工作/学习中的失败？',
+    opts: [
+      { text: '复盘总结，建立系统防止再犯', scores: { mancity:3, brentford:2, brighton:1 } },
+      { text: '告诉自己"下次一定行"，保持乐观', scores: { tottenham:3, sunderland:2, everton:1 } },
+      { text: '难受一阵子，然后比之前更拼', scores: { liverpool:3, leeds:2, burnley:2 } },
+      { text: '找朋友倾诉，一起想办法', scores: { westham:3, newcastle:2, crystalpalace:1 } }
+    ]
+  },
+  {
+    q: '如果你是一个城市，你更像是？',
+    opts: [
+      { text: '伦敦——国际化大都市，资源丰富', scores: { chelsea:3, arsenal:2, tottenham:1 } },
+      { text: '利物浦/曼彻斯特——有故事的工业城市', scores: { liverpool:2, manutd:2, everton:2, sunderland:1 } },
+      { text: '布莱顿/伯恩茅斯——自由开放的海边小城', scores: { brighton:3, bournemouth:3 } },
+      { text: '谢菲尔德/伯恩利——低调务实的硬核城市', scores: { burnley:3, wolves:2, forest:2 } }
+    ]
+  },
+  {
+    q: '在社交场合中，你通常是？',
+    opts: [
+      { text: '全场焦点，自带聚光灯', scores: { manutd:3, chelsea:2, crystalpalace:1 } },
+      { text: '那个让所有人都舒服的暖场王', scores: { fulham:3, bournemouth:2, astonvilla:1 } },
+      { text: '和几个铁哥们待在角落有说有笑', scores: { westham:3, everton:2, sunderland:2 } },
+      { text: '安静观察，只在关键时刻发言', scores: { wolves:3, forest:2, brentford:1 } }
+    ]
+  },
+  {
+    q: '选择一部最能代表你的电影类型：',
+    opts: [
+      { text: '史诗传奇片——跌宕起伏的英雄旅程', scores: { manutd:3, liverpool:2, leeds:1 } },
+      { text: '悬疑推理片——智商在线，步步为营', scores: { brentford:3, wolves:2, mancity:2 } },
+      { text: '励志纪录片——真实的奋斗与感动', scores: { sunderland:3, burnley:2, everton:2 } },
+      { text: '独立文艺片——美学至上，不走寻常路', scores: { brighton:3, arsenal:2, fulham:1 } }
+    ]
+  },
+  {
+    q: '你对"传统"的态度是？',
+    opts: [
+      { text: '珍视传统，它是我力量的源泉', scores: { everton:3, astonvilla:2, forest:2 } },
+      { text: '尊重传统但主张创新，要与时俱进', scores: { arsenal:3, brighton:2, brentford:1 } },
+      { text: '传统是包袱，我更看重当下和未来', scores: { chelsea:3, mancity:2, newcastle:1 } },
+      { text: '创造属于自己的新传统', scores: { leeds:3, crystalpalace:2, tottenham:1 } }
+    ]
+  },
+  {
+    q: '你的理财风格是？',
+    opts: [
+      { text: '精打细算，每一分钱都花在刀刃上', scores: { brentford:3, burnley:2, bournemouth:1 } },
+      { text: '该花就花，但会做长期规划', scores: { arsenal:3, astonvilla:2, brighton:1 } },
+      { text: '舍得投资，相信高投入高回报', scores: { chelsea:3, mancity:2, newcastle:2 } },
+      { text: '不太关注理财，开心最重要', scores: { tottenham:2, crystalpalace:2, leeds:2 } }
+    ]
+  },
+  {
+    q: '你最欣赏领导者的哪种品质？',
+    opts: [
+      { text: '运筹帷幄的战术家——思维缜密，掌控全局', scores: { mancity:3, arsenal:2, wolves:1 } },
+      { text: '身先士卒的实干家——冲在第一线', scores: { burnley:3, westham:2, sunderland:2 } },
+      { text: '激情四射的梦想家——用愿景感召人', scores: { liverpool:3, manutd:2, newcastle:1 } },
+      { text: '温文尔雅的绅士——以德服人', scores: { fulham:3, astonvilla:2, forest:1 } }
+    ]
+  },
+  {
+    q: '你如何看待竞争对手？',
+    opts: [
+      { text: '研究他们的弱点，用实力碾压', scores: { mancity:3, chelsea:2, wolves:1 } },
+      { text: '尊重对手，但绝不手软', scores: { arsenal:3, liverpool:2, forest:1 } },
+      { text: '有点对手才有意思嘛', scores: { tottenham:3, crystalpalace:2, manutd:1 } },
+      { text: '不太关注对手，做好自己就行', scores: { bournemouth:3, fulham:2, brentford:1 } }
+    ]
+  },
+  {
+    q: '你理想中的居住环境是？',
+    opts: [
+      { text: '繁华都市的核心地段', scores: { chelsea:3, arsenal:2, tottenham:1 } },
+      { text: '有历史感的老城区', scores: { everton:3, forest:2, astonvilla:2 } },
+      { text: '安静的海边或乡间', scores: { bournemouth:3, brighton:2, fulham:1 } },
+      { text: '正在快速发展的新区', scores: { newcastle:3, brentford:2, wolves:1 } }
+    ]
+  },
+  {
+    q: '你跟朋友的关系更像是？',
+    opts: [
+      { text: '一大帮人，社交广泛，来自五湖四海', scores: { manutd:3, chelsea:2, mancity:1 } },
+      { text: '几个铁到不行的死党，有什么说什么', scores: { westham:3, everton:2, sunderland:2 } },
+      { text: '和邻居/同事慢慢处出来的，不紧不慢', scores: { fulham:3, bournemouth:2, forest:1 } },
+      { text: '有一群志同道合的人，像一个部落', scores: { leeds:3, newcastle:2, crystalpalace:2 } }
+    ]
+  },
+  {
+    q: '如果球队落后两球，你的反应是？',
+    opts: [
+      { text: '更兴奋了！逆转才是最美的剧本', scores: { liverpool:3, manutd:2, leeds:1 } },
+      { text: '冷静分析，调整战术一个个追回来', scores: { mancity:3, arsenal:2, brentford:1 } },
+      { text: '不管了，继续唱歌支持到底', scores: { newcastle:3, crystalpalace:2, sunderland:2 } },
+      { text: '心里苦，但绝不提前离场', scores: { everton:3, burnley:2, wolves:1 } }
+    ]
+  },
+  {
+    q: '对你来说，"成功"意味着什么？',
+    opts: [
+      { text: '成为领域内的绝对王者', scores: { mancity:3, chelsea:2, manutd:1 } },
+      { text: '用自己的方式证明所有人都错了', scores: { sunderland:3, burnley:2, leeds:2 } },
+      { text: '和一群好人一起做有意义的事', scores: { liverpool:3, everton:2, westham:1 } },
+      { text: '在喜欢的事情上不断进步就好', scores: { brighton:3, bournemouth:2, tottenham:2 } }
+    ]
+  },
+  {
+    q: '你更喜欢哪种音乐风格？',
+    opts: [
+      { text: '摇滚/独立音乐——态度就是一切', scores: { leeds:3, crystalpalace:2, sunderland:1 } },
+      { text: '电子/流行——紧跟潮流，享受节拍', scores: { chelsea:3, brighton:2, arsenal:1 } },
+      { text: '经典老歌——经得起时间考验的才是好的', scores: { everton:3, forest:2, astonvilla:2 } },
+      { text: '嘻哈/说唱——从底层出发，讲自己的故事', scores: { westham:3, newcastle:2, burnley:1 } }
+    ]
+  },
+  {
+    q: '你怎么看待"运气"？',
+    opts: [
+      { text: '运气是给有准备的人的', scores: { mancity:3, arsenal:2, brentford:1 } },
+      { text: '关键时刻确实需要一点运气', scores: { manutd:3, tottenham:2, liverpool:1 } },
+      { text: '我不信运气，只信硬实力', scores: { burnley:3, wolves:2, westham:1 } },
+      { text: '运气不好也没关系，扛得住就行', scores: { everton:3, sunderland:2, forest:1 } }
+    ]
+  },
+  {
+    q: '用一个词形容你的人生哲学：',
+    opts: [
+      { text: '卓越——做到最好，不留遗憾', scores: { mancity:2, arsenal:2, chelsea:2 } },
+      { text: '坚韧——跌倒了就再爬起来', scores: { liverpool:2, burnley:2, sunderland:2, everton:1 } },
+      { text: '自由——按自己的节奏活', scores: { brighton:2, bournemouth:2, tottenham:2 } },
+      { text: '忠诚——认定了就不回头', scores: { westham:2, newcastle:2, leeds:2, wolves:1 } }
+    ]
+  }
+];
+
+// ======== STATE ========
+let currentQ = 0;
+const answers = [];
+
+// ======== FUNCTIONS ========
+function startQuiz() {
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  currentQ = 0;
+  answers.length = 0;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const pct = ((currentQ) / questions.length * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${currentQ + 1} / ${questions.length}`;
+
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight; // trigger reflow
+  card.style.animation = 'slideUp 0.5s ease';
+
+  let html = `<div class="question-number">Q${currentQ + 1}</div>`;
+  html += `<div class="question-text">${q.q}</div>`;
+  html += `<div class="options">`;
+  q.opts.forEach((opt, i) => {
+    html += `<button class="option-btn" onclick="selectOption(${i})">${opt.text}</button>`;
+  });
+  html += `</div>`;
+  card.innerHTML = html;
+}
+
+function selectOption(idx) {
+  answers.push(idx);
+  // Visual feedback
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((b, i) => {
+    b.classList.toggle('selected', i === idx);
+    b.style.pointerEvents = 'none';
+  });
+
+  setTimeout(() => {
+    currentQ++;
+    if (currentQ >= questions.length) {
+      showResult();
+    } else {
+      renderQuestion();
+    }
+  }, 400);
+}
+
+function calculateScores() {
+  const scores = {};
+  Object.keys(teams).forEach(k => scores[k] = 0);
+
+  answers.forEach((ansIdx, qIdx) => {
+    const opt = questions[qIdx].opts[ansIdx];
+    Object.entries(opt.scores).forEach(([team, pts]) => {
+      scores[team] = (scores[team] || 0) + pts;
+    });
+  });
+
+  return scores;
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const resultScreen = document.getElementById('result-screen');
+  resultScreen.style.display = 'block';
+
+  const scores = calculateScores();
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const maxScore = sorted[0][1];
+  const topKey = sorted[0][0];
+  const team = teams[topKey];
+  const matchPct = Math.min(98, Math.round((maxScore / (20 * 3)) * 100 + 25));
+
+  // Dimension analysis
+  const dims = [
+    { label: '野心指数', color: '#E90052', val: calcDim(scores, ['mancity','chelsea','arsenal','manutd','newcastle'], maxScore) },
+    { label: '坚韧指数', color: '#00FF87', val: calcDim(scores, ['burnley','liverpool','sunderland','everton','leeds'], maxScore) },
+    { label: '创新指数', color: '#6CABDD', val: calcDim(scores, ['brighton','brentford','arsenal','mancity','wolves'], maxScore) },
+    { label: '情义指数', color: '#FDB913', val: calcDim(scores, ['westham','liverpool','everton','newcastle','crystalpalace'], maxScore) },
+    { label: '优雅指数', color: '#95BFE5', val: calcDim(scores, ['fulham','astonvilla','arsenal','chelsea','brighton'], maxScore) },
+  ];
+
+  let html = `
+    <div class="result-header">
+      <div class="label">你 的 英 超 灵 魂 球 队</div>
+      <h2 style="color:${team.colors[0]}">${team.name}</h2>
+      <div class="en-name">${team.en}</div>
+    </div>
+    <div class="team-card" style="--team-color1:${team.colors[0]};--team-color2:${team.colors[1]}">
+      <div class="team-crest">${team.icon}</div>
+      <div class="match-percent">${matchPct}%</div>
+      <div class="match-label">灵魂匹配度</div>
+      <div class="trait-tags">
+        ${team.traits.map(t => `<span class="trait-tag">${t}</span>`).join('')}
+      </div>
+      <div class="team-desc">${team.desc}</div>
+
+      <div class="dimension-section">
+        <h3>你的五维画像</h3>
+        ${dims.map(d => `
+          <div class="dimension-bar-group">
+            <div class="dim-label">${d.label}</div>
+            <div class="dim-bar-bg">
+              <div class="dim-bar-fill" style="width:0%;background:${d.color}" data-target="${d.val}"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="team-card other-matches">
+      <h3>其他匹配球队 TOP 5</h3>
+      ${sorted.slice(1, 6).map(([key, sc]) => {
+        const t = teams[key];
+        const p = Math.min(95, Math.round((sc / maxScore) * matchPct));
+        return `<div class="other-team">
+          <span class="ot-icon">${t.icon}</span>
+          <span class="ot-name">${t.name}</span>
+          <span class="ot-pct">${p}%</span>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <button class="btn-share" onclick="shareResult('${team.name}', ${matchPct})">分享我的结果</button>
+    <button class="btn-restart" onclick="restart()">重新测试</button>
+  `;
+
+  resultScreen.innerHTML = html;
+
+  // Animate dimension bars
+  setTimeout(() => {
+    document.querySelectorAll('.dim-bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.target + '%';
+    });
+  }, 300);
+}
+
+function calcDim(scores, teamKeys, maxScore) {
+  const sum = teamKeys.reduce((a, k) => a + (scores[k] || 0), 0);
+  const max = teamKeys.length * 3 * 4; // rough max
+  return Math.min(95, Math.max(15, Math.round((sum / max) * 100 + 10)));
+}
+
+function shareResult(teamName, pct) {
+  const text = `🏟️ 我的PLTI测试结果：我是 ${teamName}！灵魂匹配度 ${pct}%！\n快来测测你是哪支英超球队 👉`;
+  if (navigator.share) {
+    navigator.share({ title: 'PLTI 英超人格类型测试', text });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.btn-share');
+      btn.textContent = '已复制到剪贴板！';
+      setTimeout(() => btn.textContent = '分享我的结果', 2000);
+    });
+  }
+}
+
+function restart() {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'flex';
+  currentQ = 0;
+  answers.length = 0;
+}
+</script>
+</body>
+</html>
